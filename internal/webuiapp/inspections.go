@@ -16,23 +16,24 @@ import (
 )
 
 type InspectionServices struct {
-	ModelTargets  func(context.Context) (contract.ModelTargets, error)
-	Collaboration func(context.Context, contract.CollaborationOptions) (contract.CollaborationPage, error)
-	Routing       func(context.Context) (contract.ModelInspectionPage, error)
-	Dependencies  func(context.Context) (contract.DependencyInventory, error)
-	Logging       func(context.Context) (contract.LoggingPage, error)
-	Schedules     func(context.Context) (contract.SchedulePage, error)
-	Skills        func(context.Context) (app.BrowserSkillPage, error)
-	Stats         func(context.Context, *usagestats.Reset) (usagestats.Snapshot, error)
-	Models        func(context.Context) (contract.ModelInspectionPage, error)
-	Route         func(context.Context, string) (contract.RouteInspection, error)
-	Usage         func(context.Context, string) (contract.TaskUsageInspection, error)
-	Tools         func(context.Context, string, string, int) (contract.ToolInspectionPage, error)
-	Audits        func(context.Context, string, string, int) (contract.AuditInspectionPage, error)
-	Health        func(context.Context) (contract.HealthInspection, error)
-	Resources     func(context.Context) (contract.ResourceInspection, error)
-	Settings      func(context.Context) (contract.SettingsInspection, error)
-	Deprecation   func(context.Context, string, string, string, evaluation.DeprecationPolicy) (evaluation.DeprecationReport, error)
+	ModelTargets     func(context.Context) (contract.ModelTargets, error)
+	Collaboration    func(context.Context, contract.CollaborationOptions) (contract.CollaborationPage, error)
+	Routing          func(context.Context) (contract.ModelInspectionPage, error)
+	Dependencies     func(context.Context) (contract.DependencyInventory, error)
+	Logging          func(context.Context) (contract.LoggingPage, error)
+	TelegramActivity func(context.Context) (contract.TelegramActivityPage, error)
+	Schedules        func(context.Context) (contract.SchedulePage, error)
+	Skills           func(context.Context) (app.BrowserSkillPage, error)
+	Stats            func(context.Context, *usagestats.Reset) (usagestats.Snapshot, error)
+	Models           func(context.Context) (contract.ModelInspectionPage, error)
+	Route            func(context.Context, string) (contract.RouteInspection, error)
+	Usage            func(context.Context, string) (contract.TaskUsageInspection, error)
+	Tools            func(context.Context, string, string, int) (contract.ToolInspectionPage, error)
+	Audits           func(context.Context, string, string, int) (contract.AuditInspectionPage, error)
+	Health           func(context.Context) (contract.HealthInspection, error)
+	Resources        func(context.Context) (contract.ResourceInspection, error)
+	Settings         func(context.Context) (contract.SettingsInspection, error)
+	Deprecation      func(context.Context, string, string, string, evaluation.DeprecationPolicy) (evaluation.DeprecationReport, error)
 }
 
 func inspectionQueryPath(base, path string) bool {
@@ -58,6 +59,13 @@ func (h *Handler) serveInspectionAPI(writer http.ResponseWriter, request *http.R
 				return contract.LoggingPage{}, errors.New("unavailable")
 			}
 			return h.inspections.Logging(ctx)
+		})
+	case path == base+"/logging/telegram":
+		serveInspection(h, writer, request, "telegram_activity_unavailable", func(ctx context.Context) (contract.TelegramActivityPage, error) {
+			if h.inspections.TelegramActivity == nil {
+				return contract.TelegramActivityPage{}, errors.New("unavailable")
+			}
+			return h.inspections.TelegramActivity(ctx)
 		})
 	case path == base+"/os-schedules":
 		serveInspection(h, writer, request, "schedules_unavailable", func(ctx context.Context) (scheduleview.Page, error) { return scheduleview.Read(ctx), nil })
@@ -248,7 +256,7 @@ func canonicalToolCursor(value string) bool {
 }
 
 type inspectionResponse interface {
-	contract.ModelTargets | contract.CollaborationPage | contract.DependencyInventory | contract.LoggingPage | scheduleview.Page | contract.SchedulePage | contract.ModelInspectionPage | contract.RouteInspection | contract.TaskUsageInspection | contract.ToolInspectionPage | contract.AuditInspectionPage | contract.HealthInspection | contract.ResourceInspection | contract.SettingsInspection
+	contract.ModelTargets | contract.CollaborationPage | contract.DependencyInventory | contract.LoggingPage | contract.TelegramActivityPage | scheduleview.Page | contract.SchedulePage | contract.ModelInspectionPage | contract.RouteInspection | contract.TaskUsageInspection | contract.ToolInspectionPage | contract.AuditInspectionPage | contract.HealthInspection | contract.ResourceInspection | contract.SettingsInspection
 }
 
 func serveInspection[T inspectionResponse](h *Handler, writer http.ResponseWriter, request *http.Request, code string, read func(context.Context) (T, error), timeouts ...time.Duration) {
@@ -299,6 +307,8 @@ func inspectionInvalid[T inspectionResponse](value T) bool {
 	case contract.DependencyInventory:
 		return typed.Validate() != nil
 	case contract.LoggingPage:
+		return typed.Validate() != nil
+	case contract.TelegramActivityPage:
 		return typed.Validate() != nil
 	case scheduleview.Page:
 		return typed.Validate() != nil

@@ -149,8 +149,9 @@ func TestEmbeddedShellHasNoExternalResourcesOrInlineCode(t *testing.T) {
 	// Reviewed pinned chat activity states, reduced motion and no dispatch/reasoning disclosure.
 	// Reviewed dispatch-time CSRF refresh, exact mutation body/no replay and settled cleanup error state.
 	// Reviewed UI QA fixes: stronger field boundaries and revisioned same-origin CSS refresh.
+	// Reviewed the authenticated Telegram activity panel, bounded filters and narrow layout.
 	digest, err := ShellAssetDigest()
-	if err != nil || digest != "b11cd5cee73e6855923e943c439a4d4dcc71925e2aeb8b99b1bcc7ca63723cc7" || ShellAssetVersion != "v1" {
+	if err != nil || digest != "df9d3c6ea8cc7d0a7bb0e99f530ff0edbf3e47ca3f3c222904d7a5affa4d480d" || ShellAssetVersion != "v1" {
 		t.Fatal("embedded shell manifest changed without a versioned review", digest, err)
 	}
 	for _, name := range []string{"assets/v1/active-jobs.js", "assets/v1/index.html", "assets/v1/app.css", "assets/v1/operation-contract.js", "assets/v1/live.js", "assets/v1/chat-activity.js", "assets/v1/inspector.js", "assets/v1/workboard-client.js", "assets/v1/workboards.js", "assets/v1/workboard-mutations.js", "assets/v1/settings.js", "assets/v1/remote-membership.js", "assets/v1/remote-discovery.js", "assets/v1/remote-pair-form.js", "assets/v1/remote-inspection.js", "assets/v1/remote-task-controls.js", "assets/v1/remote-events.js", "assets/v1/remote-dispatch.js", "assets/v1/remote-automatic.js", "assets/v1/remote-review.js", "assets/v1/models.js", "assets/v1/comfy.js", "assets/v1/status.js", "assets/v1/cron.js", "assets/v1/remote-models.js", "assets/v1/stats.js", "assets/v1/skills.js", "assets/v1/routing-map.js", "assets/v1/routing-remote.js", "assets/v1/chat-uploads.js", "assets/v1/chat-render.js", "assets/v1/chat-files.js", "assets/v1/chat-descriptions.js", "assets/v1/host-mentions.js", "assets/v1/remote-chats.js", "assets/v1/collaboration.js", "assets/v1/app.js", "assets/v1/bootstrap.html", "assets/v1/bootstrap.css", "assets/v1/bootstrap.js"} {

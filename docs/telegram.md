@@ -134,3 +134,9 @@ connector health error. The state file remains authoritative for recovery.
 A crash between a Telegram acknowledgement and its log entry can leave a reply
 attempt without a corresponding confirmation. A crash before an update is
 committed can repeat its activity entry on recovery.
+
+Open **Logging → Telegram activity** in an authenticated Web UI session.
+Refresh to load up to 500 recent events from the last 256 KiB of the local
+log. Filter the loaded events by event type, time range, or exact update ID.
+The page marks a limited window and skips unreadable records. The full
+activity file remains available on the host.

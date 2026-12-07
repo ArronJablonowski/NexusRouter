@@ -37,3 +37,35 @@ func TestLoggingRequiresAuthenticationAndReadOnlyGET(t *testing.T) {
 		}
 	}
 }
+
+func TestTelegramActivityRequiresSessionAndReadOnlyGET(t *testing.T) {
+	h := mutationHandlerFixture(t, MutationServices{})
+	calls := 0
+	h.inspections.TelegramActivity = func(context.Context) (contract.TelegramActivityPage, error) {
+		calls++
+		return contract.TelegramActivityPage{Version: 1, Enabled: true, Items: []contract.TelegramActivityEntry{}}, nil
+	}
+	path := "/app/api/v1/logging/telegram"
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, browserRequest(http.MethodGet, path, ""))
+	if w.Code != 401 || calls != 0 {
+		t.Fatal("activity returned without a session", w.Code)
+	}
+	cookie, _ := authenticateBrowser(t, h)
+	for _, tc := range []struct{ method, path string }{
+		{http.MethodPost, path}, {http.MethodGet, path + "?file=other"}, {http.MethodGet, path},
+	} {
+		r := browserRequest(tc.method, tc.path, "")
+		r.Body = http.NoBody
+		r.AddCookie(cookie)
+		w = httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if tc.method == http.MethodGet && tc.path == path {
+			if w.Code != 200 || calls != 1 || w.Header().Get("Cache-Control") != "no-store" {
+				t.Fatal("private activity read failed", w.Code, w.Header())
+			}
+		} else if w.Code < 400 || calls != 0 {
+			t.Fatal("unexpected request reached activity reader", w.Code)
+		}
+	}
+}

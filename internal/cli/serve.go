@@ -463,9 +463,12 @@ func runServeWithValidators(args []string, stdout, stderr io.Writer, registry *s
 			},
 			Dependencies: service.BrowserDependencies,
 			Logging:      service.BrowserLogging,
-			Schedules:    service.BrowserSchedules,
-			Stats:        service.BrowserStats,
-			Skills:       service.BrowserSkills,
+			TelegramActivity: func(ctx context.Context) (webui.TelegramActivityPage, error) {
+				return telegrambridge.ReadActivity(ctx, s.Telegram)
+			},
+			Schedules: service.BrowserSchedules,
+			Stats:     service.BrowserStats,
+			Skills:    service.BrowserSkills,
 			Models: func(ctx context.Context) (webui.ModelInspectionPage, error) {
 				report, _ := healthReport(ctx)
 				return service.BrowserModels(ctx, report)

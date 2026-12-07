@@ -3100,3 +3100,11 @@ race-enabled CLI serve, daemon and configuration tests. The test cases
 cover private permissions, rejected updates, normal restart, log failure
 before dispatch, and uncertain replies. Linear required reauthentication,
 so the checked-in PRD served as the project requirements reference.
+
+The authenticated Logging page can display and filter a bounded Telegram
+activity window by event type, time range, and exact update ID. The private
+file remains the source of complete history. Tests covered the metadata
+projection, permissions, symlinks, malformed records, request validation and
+session authorization, plus Chrome and Firefox filter, refresh, revocation
+and narrow-layout behavior. Source checks, scoped vet, JavaScript parsing and
+the reviewed embedded asset manifest passed. Linear required reauthentication.

@@ -44,7 +44,17 @@
 <p id="dependencies-status" role="status">Checking dependencies…</p><div id="dependencies-items" class="logging-grid"></div></section>
       <section id="logging-view" aria-labelledby="logging-title" hidden>
         <header class="control-heading"><div><p class="eyebrow">Storage and observability</p><h1 id="logging-title">Logging</h1></div><button id="logging-refresh" type="button">Refresh locations</button></header>
-        <p>Where NexusRouter stores records, and the metrics or information each location can contain. This page reads metadata only, not log contents.</p>
+        <p>Review local activity and see where NexusRouter stores its logs.</p>
+        <section class="telegram-activity" aria-labelledby="telegram-activity-title">
+          <header class="control-heading"><h2 id="telegram-activity-title">Telegram activity</h2><button id="telegram-activity-refresh" type="button">Refresh activity</button></header>
+          <div id="telegram-activity-filters" class="telegram-activity-filters" hidden>
+            <label>Event <select id="telegram-activity-event"><option value="">All events</option></select></label>
+            <label>Time <select id="telegram-activity-time"><option value="">Any time</option><option value="1">Last hour</option><option value="24">Last 24 hours</option><option value="168">Last 7 days</option></select></label>
+            <label>Update ID <input id="telegram-activity-update" type="search" inputmode="numeric" autocomplete="off" maxlength="16"></label>
+          </div>
+          <p id="telegram-activity-status" role="status">Loading Telegram activity…</p>
+          <ol id="telegram-activity-items" class="telegram-activity-items" aria-label="Telegram events, newest first"></ol>
+        </section>
         <p id="logging-totals" role="status">Measuring log storage…</p>
         <p id="logging-status" role="status">Loading logging locations…</p>
         <div id="logging-locations" class="logging-grid"></div>
