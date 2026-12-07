@@ -72,7 +72,7 @@ func Start(ctx context.Context, s config.Settings, secret func(string) string, d
 		closeResources()
 		return fail(ErrConfiguration)
 	}
-	b := &bridge{store: store, api: client, backend: serviceBackend{service: service, model: s.Telegram.ModelID, policyDB: s.Telemetry.Database, token: token}, allowed: map[int64]bool{}}
+	b := &bridge{store: store, api: client, backend: serviceBackend{service: service, model: s.Telegram.ModelID, policyDB: s.Telemetry.Database, token: token}, allowed: map[int64]bool{}, model: s.Telegram.ModelID}
 	for _, id := range s.Telegram.AllowedUsers {
 		b.allowed[id] = true
 	}
@@ -92,6 +92,22 @@ func Start(ctx context.Context, s config.Settings, secret func(string) string, d
 		defer store.close()
 		defer closeResources()
 		defer dispatcher.Close()
+		activity, err := openActivity(store.root)
+		if err != nil {
+			report(errActivity.Error())
+			return
+		}
+		defer activity.Close()
+		b.activity = activity
+		if b.record(activityEvent{Event: "connector_started"}) != nil {
+			report(errActivity.Error())
+			return
+		}
+		defer func() {
+			if b.record(activityEvent{Event: "connector_stopped"}) != nil {
+				report(errActivity.Error())
+			}
+		}()
 		last := ""
 		b.run(runCtx, func(message string) {
 			if message != last {

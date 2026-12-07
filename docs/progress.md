@@ -3086,3 +3086,17 @@ Validation on macOS ARM64 with Go 1.27.4:
 ### SDK, browser, application and release follow-up — 2026-11-26
 
 Exposed the SDK fallback switch, corrected native harness deadline selection, and repaired resource, restart and browser fixtures. See [follow-up validation](validation/2026-11-26-reliability-followup.md).
+
+### Telegram activity log
+
+The enabled connector records private, append-only activity metadata in
+`activity.jsonl` under its state directory. It records authorization decisions,
+model outcomes and acknowledged delivery separately from send attempts.
+Coverage starts when the updated connector runs. See [Telegram operations](telegram.md#local-activity-log).
+
+Validation passed for source formatting, file length, scoped Go vet,
+race-enabled connector, bridge, configuration and health packages, and
+race-enabled CLI serve, daemon and configuration tests. The test cases
+cover private permissions, rejected updates, normal restart, log failure
+before dispatch, and uncertain replies. Linear required reauthentication,
+so the checked-in PRD served as the project requirements reference.

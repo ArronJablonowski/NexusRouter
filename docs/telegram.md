@@ -115,3 +115,22 @@ When enabled, the existing daemon health/Status view also reports a supplemental
 It contains no user, bot, chat or token identity. A Telegram outage degrades the
 health report without making otherwise healthy computer-side chat unavailable.
 With Telegram disabled the existing health report is unchanged.
+
+## Local activity log
+
+An enabled connector creates `activity.jsonl` inside its Telegram state
+directory with owner-only permissions. Each line records a UTC timestamp, event
+type and configured model ID, plus the update ID, model task or submission ID,
+reply chunk, or outcome when applicable. It covers incoming updates and
+rejections, commands, model submissions and results, reply attempts and
+acknowledgements, polling and processing errors, and connector starts and stops.
+Quiet polling produces no entries.
+
+The log contains activity metadata. Message text, account and chat IDs,
+credentials, and raw API errors stay out of this file. It appends across normal
+restarts, with no automatic deletion or backfill. Keep it private alongside the
+Telegram state. An unavailable log stops Telegram processing and surfaces a
+connector health error. The state file remains authoritative for recovery.
+A crash between a Telegram acknowledgement and its log entry can leave a reply
+attempt without a corresponding confirmation. A crash before an update is
+committed can repeat its activity entry on recovery.
